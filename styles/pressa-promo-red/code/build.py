@@ -104,8 +104,12 @@ def item_html(i, it):
                 f'<div class="row" style="top:664px"><div class="pill w b" style="font-size:{p}px">{e(it["bottom"])}</div></div></div>')
     if t == "prize":
         p = fit(it["text"], 84, MAXW - 110, 900, 0.03)
+        kick = ""
+        if it.get("kick"):
+            kp = fit(it["kick"], 64, MAXW - 90, 800, 0.08)
+            kick = f'<div class="row kick" style="top:232px"><div class="pill r" style="font-size:{kp}px">{e(it["kick"])}</div></div>'
         return (f'<div class="it" id="{iid}"><div class="pz"><img src="assets/prizes/{it["img"]}" alt=""><div class="sh"></div></div>'
-                f'<div class="row lab"><div class="tilt" style="font-size:{p}px">{e(it["text"])}</div></div></div>')
+                f'{kick}<div class="row lab"><div class="tilt" style="font-size:{p}px">{e(it["text"])}</div></div></div>')
     if t == "cert":
         p = fit(it["text"], 84, MAXW - 110, 900, 0.03)
         t1 = fit(it.get("brand", "TGI FRIDAYS"), 58, 490, 900, 0.02)
@@ -163,7 +167,7 @@ def caps_html():
 def html():
     tpl = open("template.html", encoding="utf-8").read()
     items = "\n".join(item_html(i, it) for i, it in enumerate(plan.ITEMS))
-    cfg = {"items": [{k: v for k, v in it.items() if k in ("type", "at", "out")} for it in plan.ITEMS],
+    cfg = {"items": [{k: v for k, v in it.items() if k in ("type", "at", "out", "lab_at")} for it in plan.ITEMS],
            "caps": [[[w[1:] for w in ln] for ln in page] for page in plan.CAPS], "capsOff": plan.CAPS_OFF}
     out = (tpl.replace("{{TITLE}}", plan.TITLE).replace("{{TOTAL}}", f"{T:.2f}").replace("{{ITEMS}}", items)
            .replace("{{CAPS}}", caps_html()).replace("{{CFG}}", json.dumps(cfg, ensure_ascii=False)))

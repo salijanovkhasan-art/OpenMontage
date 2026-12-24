@@ -126,8 +126,12 @@
       tl.fromTo(c, { y: 0 }, { y: -14, duration: Math.max(0.2, it.out - a - 0.3), ease: 'sine.inOut', ...IF }, a + 0.3);
       tl.fromTo(sh, { x: 0 }, { x: 1300, duration: 0.6, ease: 'power2.inOut', ...IF }, a + 0.25);
       gsap.set(l, { rotation: -3.5 });
-      tl.fromTo(l, { scale: 0.2 }, { scale: 1, duration: 0.3, ease: 'back.out(1.7)', ...IF }, a + 0.12);
-      tl.fromTo(l, { opacity: 0 }, { opacity: 1, duration: 0.06, ...IF }, a + 0.12);
+      const la = it.lab_at || a + 0.12;               // label can wait for its word
+      tl.set(l, { opacity: 0 }, a);
+      tl.fromTo(l, { scale: 0.2 }, { scale: 1, duration: 0.3, ease: 'back.out(1.7)', ...IF }, la);
+      tl.fromTo(l, { opacity: 0 }, { opacity: 1, duration: 0.06, ...IF }, la);
+      const k = q(el, '.kick .pill');                 // optional red pill on the card's top edge
+      if (k) wipe(k, a + 0.15, 0.25);
     } else if (it.type === 'stack') {               // red pill wipes, white pill wipes 0.2 s later
       wipe(q(el, '.a'), a, 0.22);
       wipe(q(el, '.b'), a + 0.2, 0.22);

@@ -76,7 +76,7 @@ for p, l, w, s, e in []:
 # Animations (all inside the safe zone, one anchor area above the middle)
 ITEMS = [
     {"type": "date", "at": 1.6, "out": 3.14, "big": "2027", "pill": "НОВЫЙ ГОД"},
-    {"type": "stack", "at": 3.86, "out": 6.15, "top": "РОЗЫГРЫШ", "bottom": "IPHONE 18 PRO MAX"},
+    {"type": "prize", "at": 3.86, "out": 6.15, "text": "IPHONE 18 PRO MAX", "img": "iphone.jpg", "kick": "РОЗЫГРЫШ", "lab_at": 4.75},
     {"type": "date", "at": 6.2, "out": 9.37, "big": "31", "pill": "ДЕКАБРЯ"},
     {"type": "tilt", "at": 12.76, "out": 13.84, "text": "НАСТОЯЩИЙ ПРАЗДНИК"},
     {"type": "stack", "at": 14.5, "out": 16.12, "top": "КОНКУРСЫ", "bottom": "ВЕДУЩИЙ ЯН"},

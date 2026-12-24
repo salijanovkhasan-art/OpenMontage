@@ -11,7 +11,7 @@ const path = require('path');
   const bad = await pg.evaluate(() => {
     const tl = window.__timelines.main, out = [];
     const Z = { l: 87, r: 993, t: 227, b: 1621, boxl: 890, boxt: 1022 };
-    const sel = '#wm span, .nm span, .big, .pill, .tilt, .stk, .pz, .cert, .ln, .ci, .uline, .pin, .cw, .snow';
+    const sel = '#wm span, .nm span, .big, .pill, .tilt, .stk, .pz, .cert, .ck, .ln, .ci, .uline, .pin, .cw, .snow';
     for (let t = 0; t <= tl.duration(); t += 0.1) {
       tl.seek(t, false);
       document.querySelectorAll(sel).forEach(el => {

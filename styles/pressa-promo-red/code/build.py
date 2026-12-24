@@ -49,7 +49,8 @@ def shot(sid, clip, src, s, e, z0, z1, o):
         grade = "gblur=sigma=26,eq=brightness=-0.16:saturation=0.9:contrast=1.0"
     zp = (f"zoompan=z='{z0}+({z1}-{z0})*on/{n}':x='iw/2-(iw/zoom/2)':y='(ih-ih/zoom)*{fy}':d=1:s=1080x1920:fps={FPS},"
           f"{grade},unsharp=5:5:0.4,format=yuv420p")
-    vf = (f"setpts=PTS/{speed},fps={FPS},tpad=stop_mode=clone:stop_duration=1,"
+    crop = f"crop={o['crop']}," if o.get("crop") else ""
+    vf = (f"{crop}setpts=PTS/{speed},fps={FPS},tpad=stop_mode=clone:stop_duration=1,"
           f"scale=2160:3840:force_original_aspect_ratio=increase:flags=lanczos,crop=2160:3840,setsar=1,{zp}")
     if o.get("blur", 1) and not o.get("dark"):
         # the sample's cut: first frame heavily blurred, sharp by frame 2
@@ -59,18 +60,58 @@ def shot(sid, clip, src, s, e, z0, z1, o):
     print(sid, n, flush=True)
 
 
+def rep_track():
+    """Reporter video cut exactly like the voice (edl.KEEP), full frame, no zoom/grade: lanczos 720x1280 → 1080x1920, 30 fps."""
+    with open("assets/video/rep_list.txt", "w") as f:
+        for i, (a, b) in enumerate(plan.KEEP):
+            run("ffmpeg", "-v", "error", "-y", "-ss", f"{a}", "-i", f"assets/source/{plan.REP}.mp4", "-t", f"{b - a:.3f}",
+                "-vf", "fps=60", "-an", "-c:v", "libx264", "-preset", "fast", "-crf", "6", f"assets/video/rp{i:02d}.mp4")
+            f.write(f"file 'rp{i:02d}.mp4'\n")
+    run("ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", "assets/video/rep_list.txt", "-vf",
+        f"fps={FPS},scale=1080:1920:flags=lanczos+accurate_rnd+full_chroma_int,setsar=1,format=yuv420p",
+        "-an", "-c:v", "libx264", "-preset", "slow", "-crf", "10", "assets/video/rep_edit.mp4")
+
+
+def rep_shot(sid, s, e):
+    f0, f1 = int(round(s * FPS)), int(round(e * FPS))
+    run("ffmpeg", "-v", "error", "-y", "-i", "assets/video/rep_edit.mp4", "-vf",
+        f"select='between(n\\,{f0}\\,{f1 - 1})',setpts=N/{FPS}/TB,tpad=stop_mode=clone:stop_duration=1",
+        "-frames:v", str(f1 - f0), "-an", "-c:v", "libx264", "-preset", "slow", "-crf", "10", "-r", str(FPS), f"assets/video/{sid}.mp4")
+    print(sid, f1 - f0, flush=True)
+
+
 def shots(only=None):
+    if not only or "rep" in only:
+        rep_track()
     for sid, clip, src, s, e, z0, z1, o in plan.SHOTS:
-        if not only or sid in only:
-            shot(sid, clip, src, s, e, z0, z1, o)
+        if not only or sid in only or (clip == "REP" and "rep" in only):
+            if clip == "REP":
+                rep_shot(sid, s, e)
+            else:
+                shot(sid, clip, src, s, e, z0, z1, o)
     with open("assets/video/list.txt", "w") as f:
         for x in plan.SHOTS:
             f.write(f"file '{x[0]}.mp4'\n")
-    run("ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", "assets/video/list.txt", "-c", "copy", f"{A}/bg.mp4")
+    run("ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", "assets/video/list.txt", "-c:v", "libx264", "-preset", "slow", "-crf", "11",
+        "-pix_fmt", "yuv420p", "-r", str(FPS), f"{A}/bg.mp4")   # one clean stream (mixed encoder params confuse the browser decoder)
+
+
+def vo_edit():
+    import numpy as np, soundfile as sf
+    a, sr = sf.read("assets/audio/rep48.wav")
+    fade = int(sr * 0.008)
+    out = []
+    for s, e in plan.KEEP:
+        seg = a[int(s * sr):int(e * sr)].copy()
+        r = np.linspace(0, 1, fade)
+        seg[:fade] *= r; seg[-fade:] *= r[::-1]
+        out.append(seg)
+    sf.write(plan.VO, np.concatenate(out), sr, subtype="PCM_24")
 
 
 def voice():
-    run("ffmpeg", "-v", "error", "-y", "-i", plan.VO, "-af", "highpass=f=70,loudnorm=I=-14:TP=-1.5:LRA=11",
+    vo_edit()
+    run("ffmpeg", "-v", "error", "-y", "-i", plan.VO, "-af", "highpass=f=80,afftdn=nf=-30,acompressor=threshold=-20dB:ratio=2.5:attack=8:release=120:makeup=2,loudnorm=I=-14:TP=-1.5:LRA=9",
         "-ar", "48000", "-ac", "2", "assets/audio/vo_norm.wav")
     run("ffmpeg", "-v", "error", "-y", "-i", "assets/audio/vo_norm.wav", "-af",
         f"apad=whole_dur={T},atrim=0:{T},afade=t=out:st={T-0.25:.2f}:d=0.25", "-c:a", "pcm_s24le", f"{A}/mix.wav")
@@ -80,6 +121,7 @@ def voice():
 e = H.escape
 PHONE_SVG = ('<svg viewBox="0 0 24 24"><path fill="#fff" d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20'
              'c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z"/></svg>')
+CHECK_SVG = '<svg viewBox="0 0 40 40"><path class="tick" d="M10 21 l7 7 l14 -16" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 PIN_SVG = ('<svg viewBox="0 0 100 130"><path fill="var(--red)" d="M50 0C22.4 0 0 22.4 0 50c0 34 50 80 50 80s50-46 50-80C100 22.4 77.6 0 50 0z"/>'
            '<circle cx="50" cy="48" r="17" fill="#fff"/></svg>')
 
@@ -146,6 +188,15 @@ def item_html(i, it):
         return (f'<div class="it" id="{iid}"><div class="pin">{PIN_SVG}</div>'
                 f'<div class="row mask" style="top:600px;height:{int(tp*0.88)}px"><div class="big" style="font-size:{tp}px;line-height:{int(tp*0.88)}px">{e(it["title"])}</div></div>'
                 f'<div class="row" style="top:{744}px"><div class="pill r" style="font-size:{pp}px;padding:0 30px;height:92px;line-height:92px">{e(it["pill"])}</div></div></div>')
+    if t == "check":
+        tp = fit(it["title"], 60, MAXW - 90, 800, 0.06)
+        rows = ""
+        for k, (txt, _) in enumerate(it["rows"]):
+            rp = fit(txt, 64, 560, 900, 0.01)
+            rows += (f'<div class="ck" style="top:{170 + k * 150}px"><div class="bx">{CHECK_SVG}</div>'
+                     f'<div class="ct" style="font-size:{rp}px">{e(txt)}</div></div>')
+        return (f'<div class="it" id="{iid}"><div class="row" style="top:300px"><div class="pill r ttl" style="font-size:{tp}px">{e(it["title"])}</div></div>'
+                f'<div class="chk">{rows}</div></div>')
     raise ValueError(t)
 
 
@@ -167,7 +218,7 @@ def caps_html():
 def html():
     tpl = open("template.html", encoding="utf-8").read()
     items = "\n".join(item_html(i, it) for i, it in enumerate(plan.ITEMS))
-    cfg = {"items": [{k: v for k, v in it.items() if k in ("type", "at", "out", "lab_at")} for it in plan.ITEMS],
+    cfg = {"items": [{k: v for k, v in it.items() if k in ("type", "at", "out", "lab_at", "rows")} for it in plan.ITEMS],
            "caps": [[[w[1:] for w in ln] for ln in page] for page in plan.CAPS], "capsOff": plan.CAPS_OFF}
     out = (tpl.replace("{{TITLE}}", plan.TITLE).replace("{{TOTAL}}", f"{T:.2f}").replace("{{ITEMS}}", items)
            .replace("{{CAPS}}", caps_html()).replace("{{CFG}}", json.dumps(cfg, ensure_ascii=False)))

@@ -1,0 +1,159 @@
+<!doctype html>
+<!-- 33 · Promo red kit — набор промо-анимаций PRESSA (клон пользовательского ролика TGI «18–30 декабря», motion-faithful):
+     караоке-субтитры, крупная дата + красная плашка, белый наклонный ярлык, красный стикер с лучами, две плашки «красная/белая»,
+     финал «телефон», финал «локация». Все элементы внутри safe-зоны пользователя (x 87–993, y 227–1621, справа снизу не правее 890). -->
+<html lang="ru" data-composition-variables='[{"id":"red","type":"color","label":"Красный акцент","default":"#e3173e"}]'>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<title>33 · Promo red kit</title>
+<link rel="stylesheet" href="../shared/apple.css">
+<script src="../shared/icons.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  /* PRESSA promo-red kit — cloned from the user's TGI «18–30 декабря» reel (motion-faithful).
+     Safe zone: every graphic stays inside x 87–993, y 227–1621 and left of x 890 below y 1022. */
+  @font-face { font-family: 'Montserrat'; font-style: normal; font-weight: 100 900; src: url('../shared/fonts/montserrat-cyrillic.woff2') format('woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+  @font-face { font-family: 'Montserrat'; font-style: normal; font-weight: 100 900; src: url('../shared/fonts/montserrat-latin.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  :root { --red: #e3173e; --ink: #141414; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #000; }
+  #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #000; font-family: 'Montserrat', sans-serif; }
+  .demo-bg { background: radial-gradient(60% 40% at 30% 25%, #6b1f2c 0%, rgba(0,0,0,0) 70%), radial-gradient(50% 35% at 75% 70%, #4a2a14 0%, rgba(0,0,0,0) 70%), linear-gradient(180deg, #1b0c10, #120a0c); }
+  #bg { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; }
+
+  #wm { position: absolute; left: 0; width: 1080px; top: 382px; text-align: center; font-weight: 800; font-size: 52px; line-height: 60px;
+        letter-spacing: 0.05em; color: rgba(255,255,255,0.92); text-shadow: 0 2px 10px rgba(0,0,0,0.35); }
+
+  .it { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; opacity: 0; }
+  .row { position: absolute; left: 0; width: 1080px; display: flex; justify-content: center; }
+  .mask { overflow: hidden; }
+  .big { font-weight: 900; color: #fff; letter-spacing: -0.02em; white-space: nowrap; text-shadow: 0 8px 26px rgba(0,0,0,0.38); }
+  .pill { height: 98px; line-height: 98px; padding: 0 44px; font-weight: 800; letter-spacing: 0.08em; border-radius: 6px; white-space: nowrap;
+          box-shadow: 0 10px 26px rgba(0,0,0,0.28); }
+  .pill.r { background: var(--red); color: #fff; }
+  .pill.w { background: #fff; color: var(--ink); }
+  .pill.a, .pill.b { height: 120px; line-height: 120px; padding: 0 40px; letter-spacing: 0.06em; }
+  .tilt { height: 156px; line-height: 156px; padding: 0 55px; border-radius: 6px; background: #fff; color: var(--red); font-weight: 900;
+          letter-spacing: 0.03em; white-space: nowrap; box-shadow: 0 14px 34px rgba(0,0,0,0.35); }
+
+  .stk { position: absolute; left: 305px; top: 405px; width: 470px; height: 470px; border-radius: 50%; background: var(--red);
+         box-shadow: 0 18px 44px rgba(0,0,0,0.35); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .ring { position: absolute; left: 16px; top: 16px; right: 16px; bottom: 16px; border: 7px solid #fff; border-radius: 50%; }
+  .sb { font-weight: 900; color: #fff; letter-spacing: -0.03em; line-height: 0.95; }
+  .sm { font-weight: 800; color: #fff; font-size: 52px; letter-spacing: 0.1em; margin-top: 4px; }
+  .rays { position: absolute; left: 540px; top: 640px; width: 0; height: 0; }
+  .ray { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+  .ln { position: absolute; left: -4px; top: 0; width: 8px; height: 58px; border-radius: 4px; background: #fff; opacity: 0;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.25); }
+
+  .shade { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; background: rgba(8,4,4,0.28); }
+  .snow { position: absolute; left: 87px; top: 227px; width: 803px; height: 1394px; overflow: hidden; }
+  .snow i { position: absolute; border-radius: 50%; background: #fff; }
+  .nm { font-weight: 900; color: #fff; letter-spacing: 0; text-shadow: 0 6px 20px rgba(0,0,0,0.4); }
+  .call { position: absolute; left: 460px; top: 610px; width: 160px; height: 160px; }
+  .ci { width: 160px; height: 160px; border-radius: 50%; background: var(--red); box-shadow: 0 12px 30px rgba(0,0,0,0.35); }
+  .ci svg { position: absolute; left: 38px; top: 38px; width: 84px; height: 84px; }
+  .uline { position: absolute; left: 200px; top: 968px; width: 680px; height: 9px; border-radius: 5px; background: var(--red); }
+  .pin { position: absolute; left: 482px; top: 436px; width: 116px; height: 151px; }
+  .pin svg { width: 116px; height: 151px; filter: drop-shadow(0 8px 16px rgba(0,0,0,0.35)); }
+
+  .pg { position: absolute; left: 0; top: 1146px; width: 1080px; height: 140px; opacity: 0; }
+  .cl { position: absolute; left: 0; width: 1080px; display: flex; justify-content: center; opacity: 0; }
+  .cw { font-weight: 800; color: #fff; padding: 2px 10px; margin: 0 1px; border-radius: 9px; line-height: 1.25; white-space: nowrap;
+        background-color: rgba(0,0,0,0); text-shadow: 0 2px 6px rgba(0,0,0,0.6); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-width="1080" data-height="1920" data-duration="14.00">
+  <div id="bg" class="demo-bg"></div>
+  <div id="wm"><span>PRESSA</span></div>
+  <div id="fx" data-layout-allow-overlap>
+<div class="it date" id="i0"><div class="row mask" style="top:455px;height:202px"><div class="big" style="font-size:236px;line-height:202px">18–30</div></div><div class="row" style="top:690px"><div class="pill r" style="font-size:64px">ДЕКАБРЯ</div></div></div>
+<div class="it" id="i1"><div class="row" style="top:562px"><div class="tilt" style="font-size:80px">БЕЗ ДЕПОЗИТА</div></div></div>
+<div class="it" id="i2"><div class="rays"><div class="ray" style="transform:rotate(8deg)"><div class="ln"></div></div><div class="ray" style="transform:rotate(38deg)"><div class="ln"></div></div><div class="ray" style="transform:rotate(66deg)"><div class="ln"></div></div><div class="ray" style="transform:rotate(98deg)"><div class="ln"></div></div><div class="ray" style="transform:rotate(128deg)"><div class="ln"></div></div><div class="ray" style="transform:rotate(156deg)"><div class="ln"></div></div><div class="ray" style="transform:rotate(188deg)"><div class="ln"></div></div><div class="ray" style="transform:rotate(218deg)"><div class="ln"></div></div><div class="ray" style="transform:rotate(246deg)"><div class="ln"></div></div><div class="ray" style="transform:rotate(278deg)"><div class="ln"></div></div><div class="ray" style="transform:rotate(308deg)"><div class="ln"></div></div><div class="ray" style="transform:rotate(336deg)"><div class="ln"></div></div></div><div class="stk"><div class="ring"></div><div class="sb" style="font-size:134px">–10%</div></div></div>
+<div class="it" id="i3"><div class="row" style="top:530px"><div class="pill r a" style="font-size:60px">ДЛЯ КОМПАНИЙ</div></div><div class="row" style="top:664px"><div class="pill w b" style="font-size:60px">ОТ 4 ДО 20 ЧЕЛОВЕК</div></div></div>
+<div class="it" id="i4"><div class="shade"></div><div class="snow"><i style="left:331px;top:268px;width:7px;height:7px;opacity:0.68" data-v="130" data-x="2"></i><i style="left:374px;top:1153px;width:4px;height:4px;opacity:0.80" data-v="150" data-x="-25"></i><i style="left:428px;top:103px;width:5px;height:5px;opacity:0.40" data-v="179" data-x="20"></i><i style="left:126px;top:417px;width:9px;height:9px;opacity:0.82" data-v="201" data-x="-6"></i><i style="left:226px;top:55px;width:9px;height:9px;opacity:0.78" data-v="161" data-x="-21"></i><i style="left:120px;top:1129px;width:6px;height:6px;opacity:0.63" data-v="215" data-x="-24"></i><i style="left:584px;top:1268px;width:5px;height:5px;opacity:0.54" data-v="197" data-x="-26"></i><i style="left:61px;top:1227px;width:5px;height:5px;opacity:0.60" data-v="194" data-x="17"></i><i style="left:476px;top:1159px;width:7px;height:7px;opacity:0.53" data-v="155" data-x="-19"></i><i style="left:249px;top:127px;width:9px;height:9px;opacity:0.50" data-v="189" data-x="-9"></i><i style="left:459px;top:549px;width:9px;height:9px;opacity:0.84" data-v="137" data-x="-5"></i><i style="left:775px;top:660px;width:5px;height:5px;opacity:0.82" data-v="179" data-x="28"></i><i style="left:79px;top:1102px;width:9px;height:9px;opacity:0.74" data-v="235" data-x="-10"></i><i style="left:358px;top:1177px;width:7px;height:7px;opacity:0.64" data-v="184" data-x="20"></i><i style="left:276px;top:930px;width:4px;height:4px;opacity:0.38" data-v="218" data-x="9"></i><i style="left:697px;top:872px;width:6px;height:6px;opacity:0.71" data-v="244" data-x="-9"></i><i style="left:472px;top:687px;width:5px;height:5px;opacity:0.66" data-v="189" data-x="-17"></i><i style="left:294px;top:224px;width:5px;height:5px;opacity:0.55" data-v="248" data-x="-0"></i><i style="left:170px;top:879px;width:7px;height:7px;opacity:0.62" data-v="244" data-x="19"></i><i style="left:563px;top:530px;width:7px;height:7px;opacity:0.84" data-v="216" data-x="-7"></i><i style="left:236px;top:269px;width:4px;height:4px;opacity:0.44" data-v="152" data-x="-16"></i><i style="left:496px;top:1166px;width:5px;height:5px;opacity:0.48" data-v="121" data-x="-5"></i><i style="left:378px;top:1208px;width:9px;height:9px;opacity:0.51" data-v="138" data-x="22"></i><i style="left:632px;top:70px;width:7px;height:7px;opacity:0.80" data-v="229" data-x="22"></i><i style="left:572px;top:763px;width:7px;height:7px;opacity:0.55" data-v="134" data-x="8"></i><i style="left:63px;top:350px;width:4px;height:4px;opacity:0.84" data-v="182" data-x="-23"></i><i style="left:615px;top:67px;width:4px;height:4px;opacity:0.35" data-v="141" data-x="-24"></i><i style="left:372px;top:1216px;width:4px;height:4px;opacity:0.39" data-v="149" data-x="-7"></i><i style="left:649px;top:476px;width:6px;height:6px;opacity:0.65" data-v="186" data-x="-23"></i><i style="left:499px;top:914px;width:7px;height:7px;opacity:0.59" data-v="132" data-x="-24"></i><i style="left:350px;top:502px;width:7px;height:7px;opacity:0.76" data-v="143" data-x="-29"></i><i style="left:540px;top:700px;width:5px;height:5px;opacity:0.70" data-v="248" data-x="15"></i><i style="left:305px;top:1276px;width:4px;height:4px;opacity:0.70" data-v="157" data-x="-8"></i><i style="left:171px;top:688px;width:5px;height:5px;opacity:0.62" data-v="229" data-x="-10"></i><i style="left:228px;top:1215px;width:5px;height:5px;opacity:0.75" data-v="235" data-x="14"></i><i style="left:232px;top:369px;width:9px;height:9px;opacity:0.60" data-v="222" data-x="29"></i><i style="left:286px;top:927px;width:6px;height:6px;opacity:0.45" data-v="205" data-x="-9"></i><i style="left:740px;top:675px;width:6px;height:6px;opacity:0.39" data-v="134" data-x="-2"></i><i style="left:345px;top:378px;width:7px;height:7px;opacity:0.66" data-v="246" data-x="20"></i><i style="left:490px;top:1297px;width:6px;height:6px;opacity:0.75" data-v="132" data-x="10"></i><i style="left:397px;top:368px;width:7px;height:7px;opacity:0.79" data-v="181" data-x="8"></i><i style="left:88px;top:770px;width:7px;height:7px;opacity:0.55" data-v="253" data-x="13"></i><i style="left:174px;top:220px;width:4px;height:4px;opacity:0.43" data-v="247" data-x="18"></i><i style="left:149px;top:1212px;width:9px;height:9px;opacity:0.84" data-v="212" data-x="-9"></i><i style="left:561px;top:1082px;width:5px;height:5px;opacity:0.36" data-v="232" data-x="14"></i><i style="left:105px;top:1038px;width:5px;height:5px;opacity:0.57" data-v="242" data-x="20"></i></div><div class="row nm" style="top:470px;font-size:104px"><span>BRAND</span></div><div class="call"><div class="ci"><svg viewBox="0 0 24 24"><path fill="#fff" d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z"/></svg></div></div><div class="row mask" style="top:800px;height:115px"><div class="big num" style="font-size:128px;line-height:115px">5555-7-8888</div></div><div class="uline"></div></div>
+<div class="it" id="i5"><div class="pin"><svg viewBox="0 0 100 130"><path fill="var(--red)" d="M50 0C22.4 0 0 22.4 0 50c0 34 50 80 50 80s50-46 50-80C100 22.4 77.6 0 50 0z"/><circle cx="50" cy="48" r="17" fill="#fff"/></svg></div><div class="row mask" style="top:600px;height:114px"><div class="big" style="font-size:130px;line-height:114px">SEOUL MUN</div></div><div class="row" style="top:744px"><div class="pill r" style="font-size:50px;padding:0 30px;height:92px;line-height:92px">УЛИЦА СЕУЛЬСКАЯ, D30</div></div></div>
+  </div>
+  <div id="caps" data-layout-allow-overlap><div class="pg" id="p0" style="font-size:48px"><div class="cl" style="top:0px"><span class="cw">С</span><span class="cw">18</span><span class="cw">ПО</span><span class="cw">30</span><span class="cw">ДЕКАБРЯ</span></div><div class="cl" style="top:66px"><span class="cw">В</span><span class="cw">РЕСТОРАНЕ</span></div></div><div class="pg" id="p1" style="font-size:48px"><div class="cl" style="top:0px"><span class="cw">МОЖНО</span><span class="cw">ОТМЕТИТЬ</span></div><div class="cl" style="top:66px"><span class="cw">БЕЗ</span><span class="cw">ДЕПОЗИТА.</span></div></div><div class="pg" id="p2" style="font-size:48px"><div class="cl" style="top:0px"><span class="cw">ДЕЙСТВУЕТ</span><span class="cw">СКИДКА</span></div><div class="cl" style="top:66px"><span class="cw">10%.</span></div></div><div class="pg" id="p3" style="font-size:48px"><div class="cl" style="top:0px"><span class="cw">СЕТЫ</span><span class="cw">ДЛЯ</span><span class="cw">КОМПАНИЙ</span></div><div class="cl" style="top:66px"><span class="cw">ОТ</span><span class="cw">4</span><span class="cw">ДО</span><span class="cw">20</span></div></div></div>
+</div>
+<script>
+  window.__timelines = window.__timelines || {};
+  const TOTAL = 14.00;
+  const CFG = {"items": [{"type": "date", "at": 0.45, "out": 2.65}, {"type": "tilt", "at": 3.55, "out": 4.45}, {"type": "sticker", "at": 4.55, "out": 6.4}, {"type": "stack", "at": 7.05, "out": 8.45}, {"type": "phone", "at": 8.5, "out": 11.0}, {"type": "loc", "at": 11.2, "out": 14.0}], "caps": [[[[0.3, 0.45], [0.45, 0.8], [0.8, 0.98], [0.98, 1.3], [1.3, 1.85]], [[1.9, 2.0], [2.0, 2.6]]], [[[2.7, 3.0], [3.0, 3.45]], [[3.5, 3.75], [3.75, 4.35]]], [[[4.5, 5.0], [5.0, 5.5]], [[5.55, 6.3]]], [[[6.5, 6.85], [6.85, 7.05], [7.05, 7.6]], [[7.65, 7.8], [7.8, 7.95], [7.95, 8.1], [8.1, 8.4]]]], "capsOff": [[8.5, 14.0]]};
+  const tl = gsap.timeline({ paused: true });
+  const q = (el, s) => el.querySelector(s);
+  const IF = { immediateRender: false };
+  const wipe = (el, t, d) => tl.fromTo(el, { clipPath: 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: d, ease: 'power2.out', ...IF }, t);
+  const rise = (el, t, d) => tl.fromTo(el, { yPercent: 108 }, { yPercent: 0, duration: d, ease: 'power3.out', ...IF }, t);
+  const EXIT = { date: 0.3, tilt: 0.2, stack: 0.15, sticker: 0.2, phone: 0, loc: 0.3 };
+
+  CFG.items.forEach((it, i) => {
+    const el = document.getElementById('i' + i), a = it.at;
+    tl.set(el, { opacity: 1 }, a);
+    if (it.type === 'date') {                       // big number rises out of a mask, red pill wipes in left→right
+      rise(q(el, '.big'), a, 0.22);
+      wipe(q(el, '.pill'), a + 0.2, 0.25);
+    } else if (it.type === 'tilt') {                // white tilted label pops from 20 %
+      const l = q(el, '.tilt'); gsap.set(l, { rotation: -3.5 });
+      tl.fromTo(l, { scale: 0.2 }, { scale: 1, duration: 0.3, ease: 'back.out(1.7)', ...IF }, a);
+      tl.fromTo(l, { opacity: 0 }, { opacity: 1, duration: 0.06, ...IF }, a);
+    } else if (it.type === 'stack') {               // red pill wipes, white pill wipes 0.2 s later
+      wipe(q(el, '.a'), a, 0.22);
+      wipe(q(el, '.b'), a + 0.2, 0.22);
+    } else if (it.type === 'sticker') {             // red disc grows from 24 %, 12 rays fly outward
+      tl.fromTo(q(el, '.stk'), { scale: 0.24 }, { scale: 1, duration: 0.23, ease: 'power2.out', ...IF }, a);
+      el.querySelectorAll('.ln').forEach((ln, k) => {
+        const d = (k % 3) * 0.02;
+        tl.fromTo(ln, { y: -308, opacity: 0 }, { y: -350, opacity: 1, duration: 0.35, ease: 'power2.out', ...IF }, a + 0.08 + d);
+        tl.fromTo(ln, { y: -350 }, { y: -362, duration: Math.max(0.1, it.out - a - 0.45 - d), ease: 'none', ...IF }, a + 0.43 + d);
+      });
+    } else if (it.type === 'phone') {               // dark bg, name fades, phone pops, number rises, red line grows from centre
+      tl.fromTo(q(el, '.shade'), { opacity: 0 }, { opacity: 1, duration: 0.1, ...IF }, a);
+      el.querySelectorAll('.snow i').forEach(s => tl.fromTo(s, { y: 0, x: 0 }, { y: +s.dataset.v * (it.out - a), x: +s.dataset.x, duration: it.out - a, ease: 'none', ...IF }, a));
+      tl.fromTo(q(el, '.nm'), { opacity: 0 }, { opacity: 1, duration: 0.17, ...IF }, a + 0.1);
+      tl.fromTo(q(el, '.ci'), { scale: 0 }, { scale: 1.1, duration: 0.08, ease: 'power2.out', ...IF }, a + 0.2);
+      tl.fromTo(q(el, '.ci'), { scale: 1.1 }, { scale: 1, duration: 0.07, ease: 'power1.inOut', ...IF }, a + 0.28);
+      rise(q(el, '.num'), a + 0.4, 0.2);
+      tl.fromTo(q(el, '.uline'), { scaleX: 0 }, { scaleX: 1, duration: 0.25, ease: 'power2.out', ...IF }, a + 0.6);
+    } else if (it.type === 'loc') {                 // pin pops from its tip, title rises, address pill wipes
+      tl.fromTo(q(el, '.pin'), { scale: 0, transformOrigin: '50% 100%' }, { scale: 1, duration: 0.17, ease: 'back.out(2)', ...IF }, a);
+      rise(q(el, '.big'), a + 0.03, 0.17);
+      wipe(q(el, '.pill'), a + 0.2, 0.3);
+    }
+    const d = EXIT[it.type];
+    if (d) tl.fromTo(el, { opacity: 1 }, { opacity: 0, duration: d, ...IF }, Math.min(it.out, TOTAL) - d);
+    else tl.set(el, { opacity: 0 }, it.out);
+  });
+
+  // karaoke captions: line shows at its first word, the spoken word sits on a black plate
+  const off = t => CFG.capsOff.some(([s, e]) => t >= s && t < e);
+  const firstOff = (s, e) => { let m = e; CFG.capsOff.forEach(([a]) => { if (a > s && a < m) m = a; }); return m; };
+  CFG.caps.forEach((page, p) => {
+    const pg = document.getElementById('p' + p);
+    const s0 = page[0][0][0];
+    if (off(s0)) return;
+    const next = CFG.caps[p + 1] ? CFG.caps[p + 1][0][0][0] : TOTAL;
+    const last = page[page.length - 1].slice(-1)[0][1];
+    const end = firstOff(s0, Math.min(next, last + 0.45));
+    tl.set(pg, { opacity: 1 }, s0);
+    tl.set(pg, { opacity: 0 }, end);
+    const words = [];
+    page.forEach((ln, li) => {
+      const row = pg.children[li];
+      tl.fromTo(row, { opacity: 0 }, { opacity: 1, duration: 0.1, ...IF }, ln[0][0]);
+      ln.forEach((w, k) => words.push([row.children[k], w[0], w[1]]));
+    });
+    words.forEach(([el, s, e], k) => {
+      const until = Math.min(end, words[k + 1] ? words[k + 1][1] : end);
+      tl.set(el, { backgroundColor: 'rgba(0,0,0,0.92)' }, s);
+      tl.set(el, { backgroundColor: 'rgba(0,0,0,0)' }, until);
+    });
+  });
+
+  tl.set({}, {}, TOTAL);
+  window.__timelines["main"] = tl;
+</script>
+</body>
+</html>

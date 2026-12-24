@@ -31,6 +31,31 @@
   .tilt { height: 156px; line-height: 156px; padding: 0 55px; border-radius: 6px; background: #fff; color: var(--red); font-weight: 900;
           letter-spacing: 0.03em; white-space: nowrap; box-shadow: 0 14px 34px rgba(0,0,0,0.35); }
 
+
+  /* prize card: product photo on a white card + the white tilted label under it */
+  .pz { position: absolute; left: 260px; top: 262px; width: 560px; height: 560px; border-radius: 40px; background: #fff; overflow: hidden;
+        box-shadow: 0 26px 64px rgba(0,0,0,0.5), 0 0 0 6px rgba(255,255,255,0.9); }
+  .pz img { position: absolute; left: 0; top: 0; width: 560px; height: 560px; }
+  .sh { position: absolute; top: -80px; left: -260px; width: 150px; height: 900px; transform: rotate(20deg);
+        background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.75), rgba(255,255,255,0)); }
+  .it .row.lab { top: 800px; }
+  /* gift certificate (drawn, the brand name as text, no logo) */
+  .cert { position: absolute; left: 150px; top: 330px; width: 780px; height: 450px; border-radius: 26px; overflow: hidden;
+          background: linear-gradient(135deg, #f43a5c 0%, #e3173e 45%, #b30c2e 100%); box-shadow: 0 28px 70px rgba(0,0,0,0.5); }
+  .cert .pat { position: absolute; left: 0; top: 0; width: 780px; height: 450px; opacity: 0.10;
+               background: repeating-linear-gradient(-45deg, #fff 0 18px, rgba(255,255,255,0) 18px 46px); }
+  .cert .fr { position: absolute; left: 22px; top: 22px; right: 22px; bottom: 22px; border: 3px solid rgba(255,255,255,0.75); border-radius: 16px; }
+  .cert .rb { position: absolute; left: 584px; top: 0; width: 58px; height: 450px; background: linear-gradient(90deg, #f4f4f4, #fff 50%, #e6e6e6);
+              box-shadow: 0 0 14px rgba(0,0,0,0.25); }
+  .cert .rh { position: absolute; left: 0; top: 300px; width: 780px; height: 0; }
+  .cert .bw { position: absolute; width: 96px; height: 58px; top: 88px; border-radius: 50%; border: 16px solid #fff; box-shadow: 0 4px 10px rgba(0,0,0,0.25); }
+  .cert .bw.l { left: 516px; transform: rotate(-28deg); } .cert .bw.r { left: 614px; transform: rotate(28deg); }
+  .cert .kn { position: absolute; left: 590px; top: 102px; width: 46px; height: 46px; border-radius: 12px; background: #fff; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+  .cert .tx { position: absolute; left: 62px; top: 0; width: 490px; height: 450px; display: flex; flex-direction: column; justify-content: center; color: #fff; }
+  .cert .t1 { font-weight: 900; letter-spacing: 0.02em; line-height: 1.1; }
+  .cert .t2 { font-weight: 800; letter-spacing: 0.14em; opacity: 0.92; margin-top: 18px; line-height: 1.1; }
+  .cert .t3 { font-weight: 900; letter-spacing: 0.01em; line-height: 1.05; }
+  .cert .ln2 { width: 120px; height: 6px; border-radius: 3px; background: #fff; margin-top: 22px; opacity: 0.85; }
   .stk { position: absolute; left: 305px; top: 405px; width: 470px; height: 470px; border-radius: 50%; background: var(--red);
          box-shadow: 0 18px 44px rgba(0,0,0,0.35); display: flex; flex-direction: column; align-items: center; justify-content: center; }
   .ring { position: absolute; left: 16px; top: 16px; right: 16px; bottom: 16px; border: 7px solid #fff; border-radius: 50%; }
@@ -76,7 +101,7 @@
   const IF = { immediateRender: false };
   const wipe = (el, t, d) => tl.fromTo(el, { clipPath: 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: d, ease: 'power2.out', ...IF }, t);
   const rise = (el, t, d) => tl.fromTo(el, { yPercent: 108 }, { yPercent: 0, duration: d, ease: 'power3.out', ...IF }, t);
-  const EXIT = { date: 0.3, tilt: 0.2, stack: 0.15, sticker: 0.2, phone: 0, loc: 0.3 };
+  const EXIT = { prize: 0, cert: 0.2, date: 0.3, tilt: 0.2, stack: 0.15, sticker: 0.2, phone: 0, loc: 0.3 };
 
   CFG.items.forEach((it, i) => {
     const el = document.getElementById('i' + i), a = it.at;
@@ -88,6 +113,21 @@
       const l = q(el, '.tilt'); gsap.set(l, { rotation: -3.5 });
       tl.fromTo(l, { scale: 0.2 }, { scale: 1, duration: 0.3, ease: 'back.out(1.7)', ...IF }, a);
       tl.fromTo(l, { opacity: 0 }, { opacity: 1, duration: 0.06, ...IF }, a);
+    } else if (it.type === 'prize' || it.type === 'cert') {  // card pops (prize) or flips in (cert), shine sweeps, label pops under it
+      const c = q(el, it.type === 'prize' ? '.pz' : '.cert'), l = q(el, '.tilt'), sh = q(el, '.sh');
+      const rot = it.type === 'prize' ? 2 : -4;
+      if (it.type === 'prize') {
+        tl.fromTo(c, { scale: 0.2, rotation: rot - 6 }, { scale: 1, rotation: rot, duration: 0.32, ease: 'back.out(1.6)', ...IF }, a);
+      } else {
+        tl.fromTo(c, { scale: 0.55, rotationY: -75, rotation: rot - 4, transformPerspective: 1200 },
+                     { scale: 1, rotationY: 0, rotation: rot, transformPerspective: 1200, duration: 0.5, ease: 'back.out(1.4)', ...IF }, a);
+      }
+      tl.fromTo(c, { opacity: 0 }, { opacity: 1, duration: 0.06, ...IF }, a);
+      tl.fromTo(c, { y: 0 }, { y: -14, duration: Math.max(0.2, it.out - a - 0.3), ease: 'sine.inOut', ...IF }, a + 0.3);
+      tl.fromTo(sh, { x: 0 }, { x: 1300, duration: 0.6, ease: 'power2.inOut', ...IF }, a + 0.25);
+      gsap.set(l, { rotation: -3.5 });
+      tl.fromTo(l, { scale: 0.2 }, { scale: 1, duration: 0.3, ease: 'back.out(1.7)', ...IF }, a + 0.12);
+      tl.fromTo(l, { opacity: 0 }, { opacity: 1, duration: 0.06, ...IF }, a + 0.12);
     } else if (it.type === 'stack') {               // red pill wipes, white pill wipes 0.2 s later
       wipe(q(el, '.a'), a, 0.22);
       wipe(q(el, '.b'), a + 0.2, 0.22);

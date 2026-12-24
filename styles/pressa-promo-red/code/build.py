@@ -102,6 +102,21 @@ def item_html(i, it):
         p = min(p1, p2)
         return (f'<div class="it" id="{iid}"><div class="row" style="top:530px"><div class="pill r a" style="font-size:{p}px">{e(it["top"])}</div></div>'
                 f'<div class="row" style="top:664px"><div class="pill w b" style="font-size:{p}px">{e(it["bottom"])}</div></div></div>')
+    if t == "prize":
+        p = fit(it["text"], 84, MAXW - 110, 900, 0.03)
+        return (f'<div class="it" id="{iid}"><div class="pz"><img src="assets/prizes/{it["img"]}" alt=""><div class="sh"></div></div>'
+                f'<div class="row lab"><div class="tilt" style="font-size:{p}px">{e(it["text"])}</div></div></div>')
+    if t == "cert":
+        p = fit(it["text"], 84, MAXW - 110, 900, 0.03)
+        t1 = fit(it.get("brand", "TGI FRIDAYS"), 58, 490, 900, 0.02)
+        t2 = fit("ПОДАРОЧНЫЙ", 38, 490, 800, 0.14)
+        t3 = fit("СЕРТИФИКАТ", 80, 490, 900, 0.01)
+        return (f'<div class="it" id="{iid}"><div class="cert"><div class="pat"></div><div class="fr"></div><div class="rb"></div>'
+                f'<div class="bw l"></div><div class="bw r"></div><div class="kn"></div>'
+                f'<div class="tx"><div class="t1" style="font-size:{t1}px">{e(it.get("brand", "TGI FRIDAYS"))}</div>'
+                f'<div class="t2" style="font-size:{t2}px">ПОДАРОЧНЫЙ</div><div class="t3" style="font-size:{t3}px">СЕРТИФИКАТ</div><div class="ln2"></div></div>'
+                f'<div class="sh"></div></div>'
+                f'<div class="row lab"><div class="tilt" style="font-size:{p}px">{e(it["text"])}</div></div></div>')
     if t == "sticker":
         bp = fit(it["big"], 210, 330, 900, -0.03)
         rays = "".join(f'<div class="ray" style="transform:rotate({a}deg)"><div class="ln"></div></div>'
